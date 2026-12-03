@@ -240,8 +240,9 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
     }
 
+    // 飛び先URLを変更したい場合はここを書き換えてください
     function buildSearchUrl(word) {
-      return `https://tv.yahoo.co.jp/search/?q=${encodeURIComponent(word)}`;
+      return `https://tv.so-net.ne.jp/search.action?condition.keyword=${encodeURIComponent(word)}`;
     }
 
     let words = loadWords();
@@ -312,7 +313,6 @@
     });
 
     openAllBtn.addEventListener("click", () => {
-      // スマホブラウザではポップアップブロックで一部が開かないことがあります
       words.forEach((word) => {
         window.open(buildSearchUrl(word), "_blank", "noopener,noreferrer");
       });
