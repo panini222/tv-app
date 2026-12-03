@@ -85,21 +85,12 @@
       font-weight: 600;
       cursor: pointer;
       padding: 10px 14px;
-      transition: opacity 0.15s ease, background-color 0.15s ease;
-    }
-
-    button:active {
-      opacity: 0.8;
     }
 
     .btn-add {
       background: var(--primary);
       color: #fff;
       white-space: nowrap;
-    }
-
-    .btn-add:hover {
-      background: var(--primary-hover);
     }
 
     .toolbar {
@@ -165,10 +156,6 @@
       font-weight: 600;
     }
 
-    .btn-search:hover {
-      background: var(--primary-hover);
-    }
-
     .btn-delete {
       background: #fee2e2;
       color: var(--danger);
@@ -191,7 +178,7 @@
   <div class="container">
     <header>
       <h1>📺 番組チェックリスト</h1>
-      <p class="subtitle">気になるワードを登録して、番組表をすぐ検索できます</p>
+      <p class="subtitle">気になるワードを登録して、Gガイドですぐ検索できます</p>
     </header>
 
     <div class="form-card">
@@ -240,9 +227,9 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
     }
 
-    // 飛び先URLを変更したい場合はここを書き換えてください
+    // Gガイドの検索URL
     function buildSearchUrl(word) {
-      return `https://tv.so-net.ne.jp/search.action?condition.keyword=${encodeURIComponent(word)}`;
+      return `https://bangumi.org/search?q=${encodeURIComponent(word)}`;
     }
 
     let words = loadWords();
