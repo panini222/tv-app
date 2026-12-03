@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>番組チェックリスト</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #ef4444;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      margin-bottom: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 12px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 10px 14px;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      opacity: 0.8;
+    }
+
+    .btn-add {
+      background: var(--primary);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .count {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .btn-open-all {
+      background: #e0e7ff;
+      color: var(--primary);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .word-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .word-label {
+      font-size: 1.02rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-search {
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-search:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+
+    .empty {
+      text-align: center;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📺 番組チェックリスト</h1>
+      <p class="subtitle">気になるワードを登録して、番組表をすぐ検索できます</p>
+    </header>
+
+    <div class="form-card">
+      <form id="wordForm" class="input-row">
+        <input
+          id="wordInput"
+          type="text"
+          placeholder="例：アニメ、〇〇さん、ドキュメンタリー"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-add">追加</button>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <span id="wordCount" class="count">0件のワード</span>
+      <button id="openAllBtn" type="button" class="btn-open-all">すべて開く</button>
+    </div>
+
+    <div id="wordList" class="word-list"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "tv_watch_keywords_v1";
+    const DEFAULT_WORDS = ["ニュース", "映画", "音楽"];
+
+    const wordForm = document.getElementById("wordForm");
+    const wordInput = document.getElementById("wordInput");
+    const wordList = document.getElementById("wordList");
+    const wordCount = document.getElementById("wordCount");
+    const openAllBtn = document.getElementById("openAllBtn");
+
+    function loadWords() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === null) return DEFAULT_WORDS;
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : DEFAULT_WORDS;
+      } catch {
+        return DEFAULT_WORDS;
+      }
+    }
+
+    function saveWords(words) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+    }
+
+    function buildSearchUrl(word) {
+      return `https://tv.yahoo.co.jp/search/?q=${encodeURIComponent(word)}`;
+    }
+
+    let words = loadWords();
+
+    function render() {
+      wordCount.textContent = `${words.length}件のワード`;
+      openAllBtn.style.display = words.length > 0 ? "inline-block" : "none";
+
+      wordList.innerHTML = "";
+
+      if (words.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "まだワードが登録されていません。上の入力欄から追加してください。";
+        wordList.appendChild(empty);
+        return;
+      }
+
+      words.forEach((word, index) => {
+        const card = document.createElement("div");
+        card.className = "word-card";
+
+        const label = document.createElement("span");
+        label.className = "word-label";
+        label.textContent = word;
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const searchLink = document.createElement("a");
+        searchLink.className = "btn-search";
+        searchLink.href = buildSearchUrl(word);
+        searchLink.target = "_blank";
+        searchLink.rel = "noopener noreferrer";
+        searchLink.textContent = "番組を検索";
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn-delete";
+        deleteBtn.textContent = "削除";
+        deleteBtn.addEventListener("click", () => {
+          words.splice(index, 1);
+          saveWords(words);
+          render();
+        });
+
+        actions.appendChild(searchLink);
+        actions.appendChild(deleteBtn);
+
+        card.appendChild(label);
+        card.appendChild(actions);
+        wordList.appendChild(card);
+      });
+    }
+
+    wordForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const trimmed = wordInput.value.trim();
+      if (!trimmed) return;
+
+      if (!words.includes(trimmed)) {
+        words.unshift(trimmed);
+        saveWords(words);
+        render();
+      }
+      wordInput.value = "";
+      wordInput.focus();
+    });
+
+    openAllBtn.addEventListener("click", () => {
+      // スマホブラウザではポップアップブロックで一部が開かないことがあります
+      words.forEach((word) => {
+        window.open(buildSearchUrl(word), "_blank", "noopener,noreferrer");
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
